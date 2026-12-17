@@ -6,8 +6,9 @@ Proyecto final del curso de programación — Universidad del Istmo.
 
 ## Integrantes
 
-- Nombre del integrante 1
-- Nombre del integrante 2
+- Esteban Gutierrez
+- Derek Benitez
+- Alexandra Rojas
 
 ## Requisitos
 
