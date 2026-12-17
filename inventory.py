@@ -1,4 +1,8 @@
+import csv
+
 from equipment import Equipment
+
+CSV_HEADER = ["equipment_id", "brand", "model", "quantity"]
 
 
 class Inventory:
@@ -51,3 +55,59 @@ class Inventory:
             "min_units": min(quantities) if quantities else 0,
         }
         return summary
+
+    def save_to_csv(self, filename):
+        """Guarda el inventario en un CSV. Devuelve True si se guardó bien."""
+        try:
+            with open(filename, "w", newline="", encoding="utf-8") as file:
+                writer = csv.writer(file)
+                writer.writerow(CSV_HEADER)
+                for eq in self.equipments.values():
+                    writer.writerow(eq.to_row())
+            return True
+        except OSError as error:
+            print(f"Error saving the file: {error}")
+            return False
+
+    def load_from_csv(self, filename):
+        """Carga el inventario desde un CSV.
+
+        Devuelve (registros_cargados, filas_omitidas). Si el archivo no existe
+        todavía (primera ejecución) devuelve (0, 0) sin error.
+        """
+        loaded = 0
+        skipped = 0
+        try:
+            with open(filename, "r", newline="", encoding="utf-8") as file:
+                reader = csv.reader(file)
+                next(reader, None)  # saltar encabezado
+                for row in reader:
+                    if not row:
+                        continue
+                    if len(row) != 4:
+                        skipped += 1
+                        continue
+
+                    equipment_id = row[0].strip().upper()
+                    brand = row[1].strip()
+                    model = row[2].strip()
+
+                    try:
+                        quantity = int(row[3])
+                    except ValueError:
+                        skipped += 1
+                        continue
+
+                    if not equipment_id or not brand or not model or quantity < 0:
+                        skipped += 1
+                        continue
+
+                    if self.register_equipment(equipment_id, brand, model, quantity):
+                        loaded += 1
+                    else:
+                        skipped += 1  # ID duplicado
+        except FileNotFoundError:
+            return 0, 0
+        except (OSError, csv.Error) as error:
+            print(f"Error reading the file: {error}")
+        return loaded, skipped
